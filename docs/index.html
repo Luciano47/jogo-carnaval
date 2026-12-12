@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Jogo de Carnaval — Luciano47</title>
+<style>body{font-family:system-ui,sans-serif;text-align:center;margin:0;background:linear-gradient(180deg,#7c2d12,#831843);color:#fff;min-height:100vh}
+canvas{background:linear-gradient(180deg,#1e1b4b,#831843);border-radius:1rem;max-width:96vw;touch-action:none}
+button{font-size:1.1rem;padding:.6rem 1.2rem;border-radius:.6rem;border:0;background:#f59e0b;cursor:pointer}</style></head>
+<body><h1>🎭 Jogo de Carnaval</h1>
+<p>Pegue confetes 🎉, máscaras 🎭 e tamborins 🥁. Fuja da chuva 🌧️! Mova com mouse, toque ou setas.</p>
+<p><b>Pontos:</b> <span id="pts">0</span> &nbsp; <b>Vidas:</b> <span id="vidas">3</span> &nbsp; <b>Recorde:</b> <span id="rec">0</span></p>
+<canvas id="jogo" width="420" height="520"></canvas>
+<p><button onclick="iniciar()">▶ Jogar</button></p>
+<script>
+const cv=document.getElementById('jogo'),ctx=cv.getContext('2d');
+let x=210,pts=0,vidas=3,rec=+localStorage.getItem('recCarnaval')||0,itens=[],rodando=false,teclas={};
+document.getElementById('rec').textContent=rec;
+const tipos=[['🎉',10],['🎭',20],['🥁',30],['🌧️',-1]];
+function iniciar(){pts=0;vidas=3;itens=[];rodando=true;atualizar();requestAnimationFrame(passo);}
+function atualizar(){document.getElementById('pts').textContent=pts;document.getElementById('vidas').textContent=vidas;}
+function passo(){if(!rodando)return;
+ if(teclas.ArrowLeft)x-=6; if(teclas.ArrowRight)x+=6; x=Math.max(24,Math.min(396,x));
+ if(Math.random()<0.045){const t=tipos[Math.random()<0.22?3:Math.floor(Math.random()*3)];
+  itens.push({e:t[0],v:t[1],x:24+Math.random()*372,y:-30,s:2.4+Math.random()*2.6});}
+ ctx.clearRect(0,0,420,520);ctx.font='44px serif';ctx.textAlign='center';
+ ctx.fillText('💃',x,500);
+ itens=itens.filter(it=>{it.y+=it.s;ctx.font='34px serif';ctx.fillText(it.e,it.x,it.y);
+  if(it.y>455&&it.y<505&&Math.abs(it.x-x)<42){
+   if(it.v<0){vidas--;}else{pts+=it.v;} atualizar();
+   if(vidas<=0){rodando=false;rec=Math.max(rec,pts);localStorage.setItem('recCarnaval',rec);
+    document.getElementById('rec').textContent=rec;
+    ctx.font='bold 30px system-ui';ctx.fillStyle='#fff';
+    ctx.fillText('Fim do bloco! '+pts+' pontos',210,250);} return false;}
+  return it.y<545;});
+ requestAnimationFrame(passo);}
+addEventListener('keydown',e=>teclas[e.key]=true);addEventListener('keyup',e=>teclas[e.key]=false);
+function mover(e){const r=cv.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX);
+ x=(cx-r.left)*420/r.width;}
+cv.addEventListener('mousemove',mover);cv.addEventListener('touchmove',e=>{e.preventDefault();mover(e);},{passive:false});
+ctx.font='44px serif';ctx.textAlign='center';ctx.fillText('💃',210,500);
+ctx.font='bold 24px system-ui';ctx.fillStyle='#fff';ctx.fillText('Aperte Jogar!',210,250);
+</script></body></html>
