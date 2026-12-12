@@ -23,6 +23,9 @@ e veja o lucro de cada estado!</p>
 <div class="card"><h3>🎭 Desfile ao vivo</h3>
 <canvas id="desfile" width="760" height="220" style="width:100%;background:linear-gradient(180deg,#111827,#831843);border-radius:.6rem"></canvas>
 <p><button onclick="desfilar()">▶ Ver o desfile</button></p></div>
+<div class="card"><h3>🎵 Escolha do samba-enredo — na quadra da escola</h3>
+<p>Três sambas concorrentes. Ouça a letra, vote no seu favorito e o vencedor vira o samba oficial do desfile!</p>
+<div id="sambas"></div><p id="sambaMsg"></p></div>
 <div class="card"><table id="tab"><tr><th>Estado</th><th>Atração</th><th>Investido</th><th>Retorno</th><th>Lucro</th></tr></table>
 <p id="msg"></p></div>
 <script>
@@ -72,13 +75,24 @@ function desfilar(){const cv=document.getElementById('desfile'),ctx=cv.getContex
  let t=0;const pessoas=['💃','🕺','🥁','🎺','🎭','👑','🪇'];
  function quadro(){ctx.clearRect(0,0,760,220);
   ctx.fillStyle='#fbbf24';ctx.font='bold 20px system-ui';ctx.textAlign='center';
-  ctx.fillText('Sambódromo — Rio de Janeiro',380,28);
+  ctx.fillText('Desfile em cada estado do Brasil',380,28);
   alas.forEach((ala,i)=>{const y=62+i*32;ctx.fillStyle=ala[1];ctx.font='bold 15px system-ui';
    ctx.textAlign='left';ctx.fillText(ala[0],10,y+6);
    ctx.font='26px serif';for(let j=0;j<8;j++){const x=200+((j*72+t*(2+i*0.4))%540);
     ctx.fillText(pessoas[(j+i)%pessoas.length],x,y+8+Math.sin((t+j*9)/6)*4);}});
   t+=2;if(t<900)requestAnimationFrame(quadro);}
  quadro();}
+
+const SAMBAS=[{n:'Samba 1 — Raízes do Brasil',l:'“Do chão da terra brota a flor, meu pavilhão é só amor”'},
+{n:'Samba 2 — Maré de Esperança',l:'“Vem na maré, vem sambar, que a esperança vai desfilar”'},
+{n:'Samba 3 — Rei da Avenida',l:'“Coroa na cabeça, tambor no coração, sou rei da avenida, sou campeão”'}];
+let votos=[0,0,0];
+function renderSambas(){$('sambas').innerHTML=SAMBAS.map((s,i)=>
+ `<p><b>${s.n}</b> — ${s.l} <button onclick="votar(${i})">Votar</button> (${votos[i]} votos)</p>`).join('');}
+function votar(i){votos[i]++;renderSambas();
+ const v=votos.indexOf(Math.max(...votos));
+ $('sambaMsg').textContent='🎵 Liderando: '+SAMBAS[v].n+' com '+votos[v]+' votos. No desfile, o samba vencedor toca na avenida!';}
+renderSambas();
 function novo(){caixa=200000;ano=1;atracoes=[];salvar();render();$('msg').textContent='Novo jogo: R$ 200.000 de caixa. Monte seu Carnaval!';}
 render();
 </script></body></html>
