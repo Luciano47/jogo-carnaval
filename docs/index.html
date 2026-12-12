@@ -31,6 +31,10 @@ e veja o lucro de cada estado!</p>
 <p>Os patronos das escolas — bicheiros e traficantes da ficção do jogo — lutam entre si por território e dinheiro. Escolha seu patrono e dispute!</p>
 <div id="patronos"></div><p id="patronoMsg"></p>
 <button onclick="disputa()">⚔️ Disputar território</button></div>
+<div class="card"><h3>📺 TV do Carnaval</h3>
+<div style="background:#000;border:6px solid #374151;border-radius:1rem;padding:1rem;min-height:120px">
+<div id="tv" style="font-size:1.2rem">📺 Aguardando transmissão… monte uma atração e rode a temporada!</div></div>
+<p><button onclick="tvEvento()">📡 Transmitir evento</button></p></div>
 <div class="card"><table id="tab"><tr><th>Estado</th><th>Atração</th><th>Investido</th><th>Retorno</th><th>Lucro</th></tr></table>
 <p id="msg"></p></div>
 <script>
@@ -56,7 +60,7 @@ function temporada(){if(!atracoes.length){$('msg').textContent='Monte pelo menos
  let total=0;atracoes.forEach(a=>{const sorte=0.7+Math.random()*0.9;
   a.retorno=Math.round(PUBLICO[a.tipo]*sorte);total+=a.retorno;});
  caixa+=total;ano++;ganharXP(30);
- $('msg').textContent=`🎭 Temporada encerrada! Público pagou R$ ${total.toLocaleString('pt-BR')} em ingressos. Caixa agora: R$ ${caixa.toLocaleString('pt-BR')}.`;
+ $('tv').textContent='📺 Ao vivo: temporada encerrada, público pagou os ingressos!';$('msg').textContent=`🎭 Temporada encerrada! Público pagou R$ ${total.toLocaleString('pt-BR')} em ingressos. Caixa agora: R$ ${caixa.toLocaleString('pt-BR')}.`;
  salvar();render();}
 
 let superTemporada=0;
@@ -136,6 +140,16 @@ function disputa(){const a=patronos[Math.floor(Math.random()*patronos.length)];
  renderPatronos();ganharXP(10);
  $('patronoMsg').textContent=`⚔️ ${a.n} x ${b.n}: venceu ${vencedor.n} e tomou R$ ${premio.toLocaleString('pt-BR')} de território!`;}
 renderPatronos();
+
+const EVENTOS_TV=['🎤 Repórter na quadra: “A comunidade escolheu o samba e a quadra ferveu!”',
+'🥁 Ao vivo: a bateria faz a paradinha e a avenida vem abaixo!',
+'👑 O Rei do Carnaval recebe a chave da cidade na TV!',
+'🎭 Comissão de frente surpreende os jurados no desfile!',
+'💃 Passistas dão show e a arquibancada canta junto!',
+'🏆 Apuração tensa: nota a nota, o título de Campeã do Brasil está em jogo!',
+'📺 Audiência recorde: o Brasil inteiro assistindo ao Super Desfile no Rio!'];
+function tvEvento(){const e=EVENTOS_TV[Math.floor(Math.random()*EVENTOS_TV.length)];
+ $('tv').textContent=e;ganharXP(5);}
 function novo(){caixa=200000;ano=1;atracoes=[];xp=0;titulos=0;ultimoSuper=0;
  hab={bateria:1,fantasia:1,harmonia:1};votos=[0,0,0];
  localStorage.setItem('carnavalXP',0);localStorage.setItem('carnavalTitulos',0);
