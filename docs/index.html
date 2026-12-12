@@ -99,7 +99,7 @@ function desfilar(){const cv=document.getElementById('desfile'),ctx=cv.getContex
    ctx.textAlign='left';ctx.fillText(ala[0],10,y+6);
    ctx.font='26px serif';for(let j=0;j<8;j++){const x=200+((j*72+t*(2+i*0.4))%540);
     ctx.fillText(pessoas[(j+i)%pessoas.length],x,y+8+Math.sin((t+j*9)/6)*4);}});
-  t+=2;if(t<900)requestAnimationFrame(quadro);}
+  t+=0.7;if(t<900)requestAnimationFrame(quadro);}
  quadro();}
 
 const SAMBAS=[{n:'Samba 1 — Raízes do Brasil',l:'“Do chão da terra brota a flor, meu pavilhão é só amor”'},
