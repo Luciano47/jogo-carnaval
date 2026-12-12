@@ -59,7 +59,9 @@ function superDesfile(){
  const premio=100000;caixa+=premio;salvar();render();
  $('msg').innerHTML='🏆 <b>Super Desfile das Campeãs — Sambódromo, Rio de Janeiro</b><br>'+
   campeas.map((c,i)=>`${i+1}º ${c.estado} — ${NOME[c.tipo]} — nota ${c.nota}`).join('<br>')+
-  `<br>🥇 Título de <b>Campeã do Brasil</b>: <b>${campeas[0].estado}</b>! Prêmio de R$ ${premio.toLocaleString('pt-BR')} no caixa.`;}
+  `<br>🥇 Título de <b>Campeã do Brasil</b>: <b>${campeas[0].estado}</b>! Prêmio de R$ ${premio.toLocaleString('pt-BR')} no caixa. 👑 O presidente da campeã vira <b>Rei do Carnaval</b>, com <b>cadeira cativa na Liga</b>. 👑 Como Campeã do Brasil, ela ganha o direito de <b>escolher quando desfilar</b> no próximo Carnaval: <button onclick=\"escolherDia('sexta')\">Sexta</button> <button onclick=\"escolherDia('sábado')\">Sábado</button> <button onclick=\"escolherDia('domingo')\">Domingo</button> <button onclick=\"escolherDia('segunda')\">Segunda</button>`;}
+
+function escolherDia(dia){$('msg').innerHTML+='<br>👑 Escolhido: a Campeã do Brasil desfila na <b>'+dia+'</b> do próximo Carnaval!';}
 function novo(){caixa=200000;ano=1;atracoes=[];salvar();render();$('msg').textContent='Novo jogo: R$ 200.000 de caixa. Monte seu Carnaval!';}
 render();
 </script></body></html>
