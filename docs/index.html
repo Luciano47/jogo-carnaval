@@ -6,7 +6,8 @@
 button{font-size:1rem;padding:.5rem 1rem;border-radius:.6rem;border:0;background:#f59e0b;cursor:pointer;margin:.2rem}
 select,input{font-size:1rem;padding:.5rem;border-radius:.5rem}table{width:100%;border-collapse:collapse}
 td,th{padding:.4rem;border-bottom:1px solid #4338ca;text-align:left}</style></head>
-<body><h1>🎭 Jogo de Carnaval</h1>
+<body><h1>🎭 Jogo de Carnaval — RPG</h1>
+<div class="card"><b>🧙 Personagem:</b> <span id="pers">Presidente nível 1</span> &nbsp; <b>⭐ XP:</b> <span id="xp">0</span> &nbsp; <b>🏆 Títulos:</b> <span id="titulos">0</span><br><b>Habilidades:</b> Bateria <span id="habBateria">1</span> • Fantasia <span id="habFantasia">1</span> • Harmonia <span id="habHarmonia">1</span> <button onclick="treinar()">Treinar (R$ 5.000)</button></div>
 <p>Monte o Carnaval em cada estado do Brasil e administre o <b>dinheiro virtual</b>:
 invista em escola de samba, bloco, trio elétrico e arquibancada, cobre ingresso
 e veja o lucro de cada estado!</p>
@@ -26,6 +27,10 @@ e veja o lucro de cada estado!</p>
 <div class="card"><h3>🎵 Escolha do samba-enredo — na quadra da escola</h3>
 <p>Três sambas concorrentes. Ouça a letra, vote no seu favorito e o vencedor vira o samba oficial do desfile!</p>
 <div id="sambas"></div><p id="sambaMsg"></p></div>
+<div class="card"><h3>⚔️ Patronos disputando poder</h3>
+<p>Os patronos das escolas — bicheiros e traficantes da ficção do jogo — lutam entre si por território e dinheiro. Escolha seu patrono e dispute!</p>
+<div id="patronos"></div><p id="patronoMsg"></p>
+<button onclick="disputa()">⚔️ Disputar território</button></div>
 <div class="card"><table id="tab"><tr><th>Estado</th><th>Atração</th><th>Investido</th><th>Retorno</th><th>Lucro</th></tr></table>
 <p id="msg"></p></div>
 <script>
@@ -50,7 +55,7 @@ function montar(){const tipo=$('tipo').value,custo=CUSTO[tipo];
 function temporada(){if(!atracoes.length){$('msg').textContent='Monte pelo menos uma atração primeiro!';return;}
  let total=0;atracoes.forEach(a=>{const sorte=0.7+Math.random()*0.9;
   a.retorno=Math.round(PUBLICO[a.tipo]*sorte);total+=a.retorno;});
- caixa+=total;ano++;
+ caixa+=total;ano++;ganharXP(30);
  $('msg').textContent=`🎭 Temporada encerrada! Público pagou R$ ${total.toLocaleString('pt-BR')} em ingressos. Caixa agora: R$ ${caixa.toLocaleString('pt-BR')}.`;
  salvar();render();}
 
@@ -62,7 +67,7 @@ function superDesfile(){
  if(campeas.length<2){$('msg').textContent='Precisa de campeãs de pelo menos 2 estados: monte e rode uma temporada primeiro!';return;}
  campeas.forEach(c=>c.nota=Math.round((7+Math.random()*3)*10)/10);
  campeas.sort((a,b)=>b.nota-a.nota);
- const premio=100000;caixa+=premio;salvar();render();
+ const premio=100000;caixa+=premio;titulos++;localStorage.setItem('carnavalTitulos',titulos);ganharXP(100);salvar();render();
  $('msg').innerHTML='🏆 <b>Super Desfile das Campeãs — Sambódromo, Rio de Janeiro</b><br>'+
   campeas.map((c,i)=>`${i+1}º ${c.estado} — ${NOME[c.tipo]} — nota ${c.nota}`).join('<br>')+
   `<br>🥇 Título de <b>Campeã do Brasil</b>: <b>${campeas[0].estado}</b>! Prêmio de R$ ${premio.toLocaleString('pt-BR')} no caixa. 👑 O presidente da campeã vira <b>Rei do Carnaval</b>, com <b>cadeira cativa na Liga</b>. 👑 Como Campeã do Brasil, ela ganha o direito de <b>escolher quando desfilar</b> no próximo Carnaval: <button onclick=\"escolherDia('sexta')\">Sexta</button> <button onclick=\"escolherDia('sábado')\">Sábado</button> <button onclick=\"escolherDia('domingo')\">Domingo</button> <button onclick=\"escolherDia('segunda')\">Segunda</button>`;}
@@ -93,6 +98,35 @@ function votar(i){votos[i]++;renderSambas();
  const v=votos.indexOf(Math.max(...votos));
  $('sambaMsg').textContent='🎵 Liderando: '+SAMBAS[v].n+' com '+votos[v]+' votos. No desfile, o samba vencedor toca na avenida!';}
 renderSambas();
+
+let xp=+localStorage.getItem('carnavalXP')||0, titulos=+localStorage.getItem('carnavalTitulos')||0,
+ hab=JSON.parse(localStorage.getItem('carnavalHab')||'{"bateria":1,"fantasia":1,"harmonia":1}');
+function nivel(){return 1+Math.floor(xp/100);}
+function renderRPG(){$('pers').textContent='Presidente nível '+nivel();$('xp').textContent=xp;
+ $('titulos').textContent=titulos;$('habBateria').textContent=hab.bateria;
+ $('habFantasia').textContent=hab.fantasia;$('habHarmonia').textContent=hab.harmonia;}
+function ganharXP(n){xp+=n;localStorage.setItem('carnavalXP',xp);renderRPG();}
+function treinar(){if(caixa<5000){$('msg').textContent='Sem caixa pra treinar!';return;}
+ caixa-=5000;const k=['bateria','fantasia','harmonia'][Math.floor(Math.random()*3)];hab[k]++;
+ localStorage.setItem('carnavalHab',JSON.stringify(hab));ganharXP(20);salvar();render();
+ $('msg').textContent='🏋️ Treino na quadra: '+k+' subiu pra '+hab[k]+'! +20 XP';}
+renderRPG();
+
+let patronos=[{n:'Patrono do Bicho',tipo:'bicheiro',poder:50,dinheiro:80000},
+{n:'Patrono do Morro',tipo:'traficante',poder:55,dinheiro:90000},
+{n:'Patrono da Avenida',tipo:'bicheiro',poder:45,dinheiro:70000},
+{n:'Patrono do Porto',tipo:'traficante',poder:60,dinheiro:100000}];
+function renderPatronos(){$('patronos').innerHTML=patronos.map(p=>
+ `<p><b>${p.n}</b> (${p.tipo}) — poder ${p.poder} — R$ ${p.dinheiro.toLocaleString('pt-BR')}</p>`).join('');}
+function disputa(){const a=patronos[Math.floor(Math.random()*patronos.length)];
+ let b;do{b=patronos[Math.floor(Math.random()*patronos.length)]}while(b===a);
+ const forcaA=a.poder+Math.random()*40,forcaB=b.poder+Math.random()*40;
+ const vencedor=forcaA>forcaB?a:b,perdedor=vencedor===a?b:a;
+ const premio=Math.min(20000,perdedor.dinheiro);
+ vencedor.dinheiro+=premio;perdedor.dinheiro-=premio;vencedor.poder+=2;perdedor.poder=Math.max(10,perdedor.poder-2);
+ renderPatronos();ganharXP(10);
+ $('patronoMsg').textContent=`⚔️ ${a.n} x ${b.n}: venceu ${vencedor.n} e tomou R$ ${premio.toLocaleString('pt-BR')} de território!`;}
+renderPatronos();
 function novo(){caixa=200000;ano=1;atracoes=[];salvar();render();$('msg').textContent='Novo jogo: R$ 200.000 de caixa. Monte seu Carnaval!';}
 render();
 </script></body></html>
