@@ -20,6 +20,9 @@ e veja o lucro de cada estado!</p>
 <button onclick="montar()">Montar</button>
 <button onclick="temporada()">▶ Rodar temporada</button>
 <button onclick="novo()">🔄 Novo jogo</button> <button onclick="superDesfile()">🏆 Super Desfile das Campeãs</button></div>
+<div class="card"><h3>🎭 Desfile ao vivo</h3>
+<canvas id="desfile" width="760" height="220" style="width:100%;background:linear-gradient(180deg,#111827,#831843);border-radius:.6rem"></canvas>
+<p><button onclick="desfilar()">▶ Ver o desfile</button></p></div>
 <div class="card"><table id="tab"><tr><th>Estado</th><th>Atração</th><th>Investido</th><th>Retorno</th><th>Lucro</th></tr></table>
 <p id="msg"></p></div>
 <script>
@@ -62,6 +65,20 @@ function superDesfile(){
   `<br>🥇 Título de <b>Campeã do Brasil</b>: <b>${campeas[0].estado}</b>! Prêmio de R$ ${premio.toLocaleString('pt-BR')} no caixa. 👑 O presidente da campeã vira <b>Rei do Carnaval</b>, com <b>cadeira cativa na Liga</b>. 👑 Como Campeã do Brasil, ela ganha o direito de <b>escolher quando desfilar</b> no próximo Carnaval: <button onclick=\"escolherDia('sexta')\">Sexta</button> <button onclick=\"escolherDia('sábado')\">Sábado</button> <button onclick=\"escolherDia('domingo')\">Domingo</button> <button onclick=\"escolherDia('segunda')\">Segunda</button>`;}
 
 function escolherDia(dia){$('msg').innerHTML+='<br>👑 Escolhido: a Campeã do Brasil desfila na <b>'+dia+'</b> do próximo Carnaval!';}
+
+function desfilar(){const cv=document.getElementById('desfile'),ctx=cv.getContext('2d');
+ const alas=[['🥁 Bateria','#f59e0b'],['💃 Passistas','#ec4899'],['🎭 Comissão de frente','#22c55e'],
+ ['👑 Rei e Rainha','#eab308'],['🚗 Carro alegórico','#38bdf8']];
+ let t=0;const pessoas=['💃','🕺','🥁','🎺','🎭','👑','🪇'];
+ function quadro(){ctx.clearRect(0,0,760,220);
+  ctx.fillStyle='#fbbf24';ctx.font='bold 20px system-ui';ctx.textAlign='center';
+  ctx.fillText('Sambódromo — Rio de Janeiro',380,28);
+  alas.forEach((ala,i)=>{const y=62+i*32;ctx.fillStyle=ala[1];ctx.font='bold 15px system-ui';
+   ctx.textAlign='left';ctx.fillText(ala[0],10,y+6);
+   ctx.font='26px serif';for(let j=0;j<8;j++){const x=200+((j*72+t*(2+i*0.4))%540);
+    ctx.fillText(pessoas[(j+i)%pessoas.length],x,y+8+Math.sin((t+j*9)/6)*4);}});
+  t+=2;if(t<900)requestAnimationFrame(quadro);}
+ quadro();}
 function novo(){caixa=200000;ano=1;atracoes=[];salvar();render();$('msg').textContent='Novo jogo: R$ 200.000 de caixa. Monte seu Carnaval!';}
 render();
 </script></body></html>
