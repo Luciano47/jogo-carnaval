@@ -59,15 +59,23 @@ function temporada(){if(!atracoes.length){$('msg').textContent='Monte pelo menos
  $('msg').textContent=`🎭 Temporada encerrada! Público pagou R$ ${total.toLocaleString('pt-BR')} em ingressos. Caixa agora: R$ ${caixa.toLocaleString('pt-BR')}.`;
  salvar();render();}
 
+let superTemporada=0;
 function superDesfile(){
+ if(superTemporada===ano){$('msg').textContent='Super Desfile já disputado nesta temporada! Rode outra temporada.';return;}
+ if(!atracoes.some(a=>a.retorno>0)){$('msg').textContent='Rode uma temporada antes do Super Desfile!';return;}
+ superTemporada=ano;
  const porEstado={};
  atracoes.forEach(a=>{const lucro=(a.retorno||0)-a.custo;
   if(!porEstado[a.estado]||lucro>porEstado[a.estado].lucro)porEstado[a.estado]={...a,lucro};});
- const campeas=Object.values(porEstado);
+ const campeas=Object.values(porEstado).filter(c=>(c.retorno||0)>0);
  if(campeas.length<2){$('msg').textContent='Precisa de campeãs de pelo menos 2 estados: monte e rode uma temporada primeiro!';return;}
- campeas.forEach(c=>c.nota=Math.round((7+Math.random()*3)*10)/10);
+ if(ultimoSuper===ano){$('msg').textContent='🏆 O Super Desfile desta temporada já foi disputado. Rode uma nova temporada pra disputar de novo!';return;}
+ const bonusHab=Math.min(0.5,Math.max(0,(hab.bateria+hab.fantasia+hab.harmonia-3)*0.05));
+ campeas.forEach(c=>c.nota=Math.min(10,Math.round((7+Math.random()*3+bonusHab)*10)/10));
  campeas.sort((a,b)=>b.nota-a.nota);
- const premio=100000;caixa+=premio;titulos++;localStorage.setItem('carnavalTitulos',titulos);ganharXP(100);salvar();render();
+ const premio=100000;caixa+=premio;titulos++;ultimoSuper=ano;
+ localStorage.setItem('carnavalTitulos',titulos);localStorage.setItem('carnavalUltimoSuper',ultimoSuper);
+ ganharXP(100);salvar();render();
  $('msg').innerHTML='🏆 <b>Super Desfile das Campeãs — Sambódromo, Rio de Janeiro</b><br>'+
   campeas.map((c,i)=>`${i+1}º ${c.estado} — ${NOME[c.tipo]} — nota ${c.nota}`).join('<br>')+
   `<br>🥇 Título de <b>Campeã do Brasil</b>: <b>${campeas[0].estado}</b>! Prêmio de R$ ${premio.toLocaleString('pt-BR')} no caixa. 👑 O presidente da campeã vira <b>Rei do Carnaval</b>, com <b>cadeira cativa na Liga</b>. 👑 Como Campeã do Brasil, ela ganha o direito de <b>escolher quando desfilar</b> no próximo Carnaval: <button onclick=\"escolherDia('sexta')\">Sexta</button> <button onclick=\"escolherDia('sábado')\">Sábado</button> <button onclick=\"escolherDia('domingo')\">Domingo</button> <button onclick=\"escolherDia('segunda')\">Segunda</button>`;}
@@ -100,6 +108,7 @@ function votar(i){votos[i]++;renderSambas();
 renderSambas();
 
 let xp=+localStorage.getItem('carnavalXP')||0, titulos=+localStorage.getItem('carnavalTitulos')||0,
+ ultimoSuper=+localStorage.getItem('carnavalUltimoSuper')||0,
  hab=JSON.parse(localStorage.getItem('carnavalHab')||'{"bateria":1,"fantasia":1,"harmonia":1}');
 function nivel(){return 1+Math.floor(xp/100);}
 function renderRPG(){$('pers').textContent='Presidente nível '+nivel();$('xp').textContent=xp;
@@ -127,6 +136,11 @@ function disputa(){const a=patronos[Math.floor(Math.random()*patronos.length)];
  renderPatronos();ganharXP(10);
  $('patronoMsg').textContent=`⚔️ ${a.n} x ${b.n}: venceu ${vencedor.n} e tomou R$ ${premio.toLocaleString('pt-BR')} de território!`;}
 renderPatronos();
-function novo(){caixa=200000;ano=1;atracoes=[];salvar();render();$('msg').textContent='Novo jogo: R$ 200.000 de caixa. Monte seu Carnaval!';}
+function novo(){caixa=200000;ano=1;atracoes=[];xp=0;titulos=0;ultimoSuper=0;
+ hab={bateria:1,fantasia:1,harmonia:1};votos=[0,0,0];
+ localStorage.setItem('carnavalXP',0);localStorage.setItem('carnavalTitulos',0);
+ localStorage.setItem('carnavalUltimoSuper',0);localStorage.setItem('carnavalHab',JSON.stringify(hab));
+ salvar();render();renderRPG();renderSambas();$('sambaMsg').textContent='';
+ $('msg').textContent='Novo jogo: R$ 200.000 de caixa, Presidente nível 1. Monte seu Carnaval!';}
 render();
 </script></body></html>
