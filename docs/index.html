@@ -1,40 +1,65 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Jogo de Carnaval — Luciano47</title>
-<style>body{font-family:system-ui,sans-serif;text-align:center;margin:0;background:linear-gradient(180deg,#7c2d12,#831843);color:#fff;min-height:100vh}
-canvas{background:linear-gradient(180deg,#1e1b4b,#831843);border-radius:1rem;max-width:96vw;touch-action:none}
-button{font-size:1.1rem;padding:.6rem 1.2rem;border-radius:.6rem;border:0;background:#f59e0b;cursor:pointer}</style></head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogo de Carnaval — Monte seu Carnaval</title>
+<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:1rem auto;padding:0 1rem;background:#1e1b4b;color:#fff}
+.card{background:#312e81;border-radius:.8rem;padding:1rem;margin:.7rem 0}
+button{font-size:1rem;padding:.5rem 1rem;border-radius:.6rem;border:0;background:#f59e0b;cursor:pointer;margin:.2rem}
+select,input{font-size:1rem;padding:.5rem;border-radius:.5rem}table{width:100%;border-collapse:collapse}
+td,th{padding:.4rem;border-bottom:1px solid #4338ca;text-align:left}</style></head>
 <body><h1>🎭 Jogo de Carnaval</h1>
-<p>Pegue confetes 🎉, máscaras 🎭 e tamborins 🥁. Fuja da chuva 🌧️! Mova com mouse, toque ou setas.</p>
-<p><b>Pontos:</b> <span id="pts">0</span> &nbsp; <b>Vidas:</b> <span id="vidas">3</span> &nbsp; <b>Recorde:</b> <span id="rec">0</span></p>
-<canvas id="jogo" width="420" height="520"></canvas>
-<p><button onclick="iniciar()">▶ Jogar</button></p>
+<p>Monte o Carnaval em cada estado do Brasil e administre o <b>dinheiro virtual</b>:
+invista em escola de samba, bloco, trio elétrico e arquibancada, cobre ingresso
+e veja o lucro de cada estado!</p>
+<div class="card"><b>💰 Caixa:</b> R$ <span id="caixa">0</span> &nbsp; <b>📅 Temporada:</b> <span id="ano">1</span></div>
+<div class="card"><h3>Montar Carnaval num estado</h3>
+<select id="estado"></select>
+<select id="tipo"><option value="escola">Escola de samba (R$ 50.000)</option>
+<option value="bloco">Bloco de rua (R$ 10.000)</option>
+<option value="trio">Trio elétrico (R$ 30.000)</option>
+<option value="arquibancada">Arquibancada (R$ 20.000)</option></select>
+<button onclick="montar()">Montar</button>
+<button onclick="temporada()">▶ Rodar temporada</button>
+<button onclick="novo()">🔄 Novo jogo</button> <button onclick="superDesfile()">🏆 Super Desfile das Campeãs</button></div>
+<div class="card"><table id="tab"><tr><th>Estado</th><th>Atração</th><th>Investido</th><th>Retorno</th><th>Lucro</th></tr></table>
+<p id="msg"></p></div>
 <script>
-const cv=document.getElementById('jogo'),ctx=cv.getContext('2d');
-let x=210,pts=0,vidas=3,rec=+localStorage.getItem('recCarnaval')||0,itens=[],rodando=false,teclas={};
-document.getElementById('rec').textContent=rec;
-const tipos=[['🎉',10],['🎭',20],['🥁',30],['🌧️',-1]];
-function iniciar(){pts=0;vidas=3;itens=[];rodando=true;atualizar();requestAnimationFrame(passo);}
-function atualizar(){document.getElementById('pts').textContent=pts;document.getElementById('vidas').textContent=vidas;}
-function passo(){if(!rodando)return;
- if(teclas.ArrowLeft)x-=6; if(teclas.ArrowRight)x+=6; x=Math.max(24,Math.min(396,x));
- if(Math.random()<0.045){const t=tipos[Math.random()<0.22?3:Math.floor(Math.random()*3)];
-  itens.push({e:t[0],v:t[1],x:24+Math.random()*372,y:-30,s:2.4+Math.random()*2.6});}
- ctx.clearRect(0,0,420,520);ctx.font='44px serif';ctx.textAlign='center';
- ctx.fillText('💃',x,500);
- itens=itens.filter(it=>{it.y+=it.s;ctx.font='34px serif';ctx.fillText(it.e,it.x,it.y);
-  if(it.y>455&&it.y<505&&Math.abs(it.x-x)<42){
-   if(it.v<0){vidas--;}else{pts+=it.v;} atualizar();
-   if(vidas<=0){rodando=false;rec=Math.max(rec,pts);localStorage.setItem('recCarnaval',rec);
-    document.getElementById('rec').textContent=rec;
-    ctx.font='bold 30px system-ui';ctx.fillStyle='#fff';
-    ctx.fillText('Fim do bloco! '+pts+' pontos',210,250);} return false;}
-  return it.y<545;});
- requestAnimationFrame(passo);}
-addEventListener('keydown',e=>teclas[e.key]=true);addEventListener('keyup',e=>teclas[e.key]=false);
-function mover(e){const r=cv.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX);
- x=(cx-r.left)*420/r.width;}
-cv.addEventListener('mousemove',mover);cv.addEventListener('touchmove',e=>{e.preventDefault();mover(e);},{passive:false});
-ctx.font='44px serif';ctx.textAlign='center';ctx.fillText('💃',210,500);
-ctx.font='bold 24px system-ui';ctx.fillStyle='#fff';ctx.fillText('Aperte Jogar!',210,250);
+const ESTADOS=['Acre','Alagoas','Amapá','Amazonas','Bahia','Ceará','Distrito Federal','Espírito Santo','Goiás','Maranhão','Mato Grosso','Mato Grosso do Sul','Minas Gerais','Pará','Paraíba','Paraná','Pernambuco','Piauí','Rio de Janeiro','Rio Grande do Norte','Rio Grande do Sul','Rondônia','Roraima','Santa Catarina','São Paulo','Sergipe','Tocantins'];
+const CUSTO={escola:50000,bloco:10000,trio:30000,arquibancada:20000};
+const NOME={escola:'Escola de samba',bloco:'Bloco de rua',trio:'Trio elétrico',arquibancada:'Arquibancada'};
+const PUBLICO={escola:90000,bloco:25000,trio:70000,arquibancada:45000};
+let caixa=+localStorage.getItem('carnavalCaixa')||200000, ano=+localStorage.getItem('carnavalAno')||1,
+ atracoes=JSON.parse(localStorage.getItem('carnavalAtracoes')||'[]');
+const $=id=>document.getElementById(id);
+$('estado').innerHTML=ESTADOS.map(e=>`<option>${e}</option>`).join('');
+function salvar(){localStorage.setItem('carnavalCaixa',caixa);localStorage.setItem('carnavalAno',ano);
+ localStorage.setItem('carnavalAtracoes',JSON.stringify(atracoes));}
+function render(){$('caixa').textContent=caixa.toLocaleString('pt-BR');$('ano').textContent=ano;
+ $('tab').innerHTML='<tr><th>Estado</th><th>Atração</th><th>Investido</th><th>Retorno</th><th>Lucro</th></tr>'+
+ atracoes.map(a=>`<tr><td>${a.estado}</td><td>${NOME[a.tipo]}</td><td>R$ ${a.custo.toLocaleString('pt-BR')}</td><td>R$ ${(a.retorno||0).toLocaleString('pt-BR')}</td><td>R$ ${((a.retorno||0)-a.custo).toLocaleString('pt-BR')}</td></tr>`).join('');}
+function montar(){const tipo=$('tipo').value,custo=CUSTO[tipo];
+ if(caixa<custo){$('msg').textContent='💸 Caixa insuficiente! Rode uma temporada pra faturar.';return;}
+ caixa-=custo;atracoes.push({estado:$('estado').value,tipo,custo,retorno:0});
+ $('msg').textContent=`🎉 ${NOME[tipo]} montado em ${$('estado').value} por R$ ${custo.toLocaleString('pt-BR')}!`;
+ salvar();render();}
+function temporada(){if(!atracoes.length){$('msg').textContent='Monte pelo menos uma atração primeiro!';return;}
+ let total=0;atracoes.forEach(a=>{const sorte=0.7+Math.random()*0.9;
+  a.retorno=Math.round(PUBLICO[a.tipo]*sorte);total+=a.retorno;});
+ caixa+=total;ano++;
+ $('msg').textContent=`🎭 Temporada encerrada! Público pagou R$ ${total.toLocaleString('pt-BR')} em ingressos. Caixa agora: R$ ${caixa.toLocaleString('pt-BR')}.`;
+ salvar();render();}
+
+function superDesfile(){
+ const porEstado={};
+ atracoes.forEach(a=>{const lucro=(a.retorno||0)-a.custo;
+  if(!porEstado[a.estado]||lucro>porEstado[a.estado].lucro)porEstado[a.estado]={...a,lucro};});
+ const campeas=Object.values(porEstado);
+ if(campeas.length<2){$('msg').textContent='Precisa de campeãs de pelo menos 2 estados: monte e rode uma temporada primeiro!';return;}
+ campeas.forEach(c=>c.nota=Math.round((7+Math.random()*3)*10)/10);
+ campeas.sort((a,b)=>b.nota-a.nota);
+ const premio=100000;caixa+=premio;salvar();render();
+ $('msg').innerHTML='🏆 <b>Super Desfile das Campeãs — Sambódromo, Rio de Janeiro</b><br>'+
+  campeas.map((c,i)=>`${i+1}º ${c.estado} — ${NOME[c.tipo]} — nota ${c.nota}`).join('<br>')+
+  `<br>🥇 Título de <b>Campeã do Brasil</b>: <b>${campeas[0].estado}</b>! Prêmio de R$ ${premio.toLocaleString('pt-BR')} no caixa.`;}
+function novo(){caixa=200000;ano=1;atracoes=[];salvar();render();$('msg').textContent='Novo jogo: R$ 200.000 de caixa. Monte seu Carnaval!';}
+render();
 </script></body></html>
